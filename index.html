@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>前任默契测试 - 抖音爆款复刻版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: #000;
+            min-height: 100vh;
+            padding: 0;
+            position: relative;
+            overflow-x: hidden;
+            color: #fff;
+        }
+
+        /* 页面加载动画 - 爱心/碎心 */
+        .loading-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeOut 1s ease-out 0.5s forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .heart-float {
+            position: absolute;
+            font-size: 2em;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        .heart-float:nth-child(1) { left: 20%; animation-delay: 0s; }
+        .heart-float:nth-child(2) { left: 50%; animation-delay: 0.3s; }
+        .heart-float:nth-child(3) { left: 80%; animation-delay: 0.6s; }
+        .heart-float:nth-child(4) { left: 30%; animation-delay: 0.9s; }
+        .heart-float:nth-child(5) { left: 70%; animation-delay: 1.2s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            50% { transform: translateY(-100px) rotate(180deg); opacity: 1; }
+        }
+
+        /* 背景特效 */
+        .bg-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-heart, .bg-broken-heart {
+            position: absolute;
+            font-size: 1.5em;
+            opacity: 0.1;
+            animation: drift 20s linear infinite;
+        }
+
+        @keyframes drift {
+            0% { transform: translateY(100vh) translateX(0) rotate(0deg); }
+            100% { transform: translateY(-100px) translateX(50px) rotate(360deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff1744 0%, #ff6b9d 50%, #ff1744 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 23, 68, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(255, 23, 68, 0.5)); }
+            to { filter: drop-shadow(0 0 20px rgba(255, 23, 68, 0.8)); }
+        }
+
+        .subtitle {
+            color: #ff6b9d;
+            font-size: 0.9em;
+            font-style: italic;
+        }
+
+        /* 表单区域 */
+        .form-section {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1b1b 100%);
+            border: 2px solid #ff1744;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 30px rgba(255, 23, 68, 0.3);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .input-col {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            color: #ff6b9d;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ff1744;
+            border-radius: 10px;
+            font-size: 1em;
+            background: #000;
+            color: #fff;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #ff6b9d;
+            box-shadow: 0 0 15px rgba(255, 23, 68, 0.5);
+        }
+
+        /* 头像上传 */
+        .avatar-upload {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .avatar-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid #ff1744;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 10px;
+            background: #1a1a1a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 23, 68, 0.3);
+        }
+
+        .avatar-preview:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px rgba(255, 23, 68, 0.6);
+        }
+
+        .avatar-preview.has-image::after {
+            content: '📷';
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            background: #ff1744;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            border: 2px solid #000;
+        }
+
+        .avatar-upload input[type="file"] {
+            display: none;
+        }
+
+        .avatar-upload-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff1744 0%, #ff6b9d 100%);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 23, 68, 0.4);
+        }
+
+        .avatar-upload-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 按钮样式 */
+        .btn {
+            background: linear-gradient(135deg, #ff1744 0%, #ff6b9d 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 15px;
+            box-shadow: 0 6px 20px rgba(255, 23, 68, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:hover {
+            box-shadow: 0 8px 30px rgba(255, 23, 68, 0.7);
+            transform: translateY(-2px);
+        }
+
+        /* 测试题区域 */
+        .quiz-section {
+            display: none;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1b1b 100%);
+            border: 2px solid #ff1744;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 30px rgba(255, 23, 68, 0.3);
+        }
+
+        .quiz-section.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .quiz-title {
+            text-align: center;
+            color: #ff6b9d;
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .quiz-item {
+            background: #000;
+            border: 2px solid #ff1744;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .quiz-item:hover {
+            border-color: #ff6b9d;
+            box-shadow: 0 0 15px rgba(255, 23, 68, 0.3);
+        }
+
+        .quiz-item.answered {
+            background: linear-gradient(135deg, #2d1b1b 0%, #1a1a1a 100%);
+            border-color: #ff6b9d;
+        }
+
+        .quiz-question {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .quiz-emoji {
+            font-size: 1.5em;
+        }
+
+        .quiz-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ff1744;
+            border-radius: 4px;
+            margin-left: auto;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-item.answered .quiz-checkbox {
+            background: #ff1744;
+            border-color: #ff6b9d;
+        }
+
+        .quiz-item.answered .quiz-checkbox::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* 证书区域 */
+        .certificate-section {
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .certificate-section.show {
+            display: block;
+        }
+
+        .certificate {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1b1b 100%);
+            border: 3px solid #ff1744;
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 40px rgba(255, 23, 68, 0.5);
+            margin-bottom: 20px;
+        }
+
+        /* 证书背景特效 */
+        .certificate::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 23, 68, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 107, 157, 0.1) 0%, transparent 50%);
+            border-radius: 17px;
+            pointer-events: none;
+        }
+
+        .certificate-title {
+            font-size: 1.6em;
+            font-weight: 900;
+            color: #ff1744;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 23, 68, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .certificate-avatars {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .certificate-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 4px solid #ff1744;
+            object-fit: cover;
+            box-shadow: 0 0 20px rgba(255, 23, 68, 0.5);
+        }
+
+        .certificate-vs {
+            font-size: 1.3em;
+            color: #ff6b9d;
+            font-weight: bold;
+        }
+
+        .certificate-names {
+            font-size: 1.2em;
+            color: #fff;
+            margin: 15px 0;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .certificate-score {
+            font-size: 4em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff1744 0%, #ff6b9d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(255, 23, 68, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .certificate-reason {
+            font-size: 1.1em;
+            color: #ff6b9d;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 23, 68, 0.1);
+            border-radius: 10px;
+            font-style: italic;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .certificate-date {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 特效区域 */
+        .effect-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+
+        .effect-overlay.show {
+            display: block;
+        }
+
+        /* 碎心爆炸动画 */
+        .broken-heart-explosion {
+            position: absolute;
+            font-size: 3em;
+            animation: explode 1s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(3) rotate(360deg) translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        /* 火焰特效 */
+        .fire-effect {
+            position: absolute;
+            font-size: 2em;
+            animation: fire 1.5s ease-out infinite;
+        }
+
+        @keyframes fire {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateY(-20px) scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        /* 语录区域 */
+        .quote-section {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1b1b 100%);
+            border: 2px solid #ff1744;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quote-text {
+            color: #ff6b9d;
+            font-size: 1.1em;
+            font-style: italic;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .quote-copy-btn {
+            background: linear-gradient(135deg, #ff1744 0%, #ff6b9d 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .quote-copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 操作按钮区域 */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #ff1744 0%, #ff6b9d 100%);
+        }
+
+        .btn-share {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            width: 100%;
+        }
+
+        /* 分享按钮组 */
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .share-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .share-btn:active {
+            transform: scale(0.95);
+        }
+
+        .share-btn.douyin {
+            background: linear-gradient(135deg, #000 0%, #333 100%);
+        }
+
+        .share-btn.wechat {
+            background: #07c160;
+        }
+
+        .share-btn.moments {
+            background: #1aad19;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .form-section, .quiz-section, .certificate {
+                padding: 20px 15px;
+            }
+
+            .certificate-avatar {
+                width: 70px;
+                height: 70px;
+            }
+
+            .certificate-score {
+                font-size: 3em;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+        }
+
+        /* 隐藏元素 */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- 页面加载动画 -->
+    <div class="loading-animation">
+        <div class="heart-float">💔</div>
+        <div class="heart-float">❤️</div>
+        <div class="heart-float">💔</div>
+        <div class="heart-float">❤️</div>
+        <div class="heart-float">💔</div>
+    </div>
+
+    <!-- 背景特效 -->
+    <div class="bg-effects" id="bgEffects"></div>
+
+    <div class="container">
+        <!-- 标题 -->
+        <div class="header">
+            <h1>💔 前任默契测试 💔</h1>
+            <div class="subtitle">测测你们有多"默契"（手动狗头）</div>
+        </div>
+
+        <!-- 表单区域 -->
+        <div class="form-section" id="formSection">
+            <div class="input-group">
+                <div class="input-row">
+                    <div class="input-col">
+                        <label for="name1">你的名字</label>
+                        <input type="text" id="name1" placeholder="输入你的名字">
+                        <div class="avatar-upload">
+                            <img id="avatar1Preview" class="avatar-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%231a1a1a'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%23ff6b9d' font-size='12'%3E点击上传%3C/text%3E%3C/svg%3E" alt="头像1" onclick="document.getElementById('avatar1').click()">
+                            <button type="button" class="avatar-upload-btn" onclick="document.getElementById('avatar1').click()">📤 选择图片</button>
+                            <input type="file" id="avatar1" accept="image/jpeg,image/jpg,image/png">
+                        </div>
+                    </div>
+                    <div class="input-col">
+                        <label for="name2">TA的名字</label>
+                        <input type="text" id="name2" placeholder="输入TA的名字">
+                        <div class="avatar-upload">
+                            <img id="avatar2Preview" class="avatar-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%231a1a1a'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%23ff6b9d' font-size='12'%3E点击上传%3C/text%3E%3C/svg%3E" alt="头像2" onclick="document.getElementById('avatar2').click()">
+                            <button type="button" class="avatar-upload-btn" onclick="document.getElementById('avatar2').click()">📤 选择图片</button>
+                            <input type="file" id="avatar2" accept="image/jpeg,image/jpg,image/png">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn" onclick="startQuiz()">开始默契测试</button>
+        </div>
+
+        <!-- 测试题区域 -->
+        <div class="quiz-section" id="quizSection">
+            <div class="quiz-title">💔 前任扎心测试题 💔</div>
+            <div id="quizList"></div>
+            <button class="btn" onclick="calculateMatch()">完成测试，查看结果</button>
+        </div>
+
+        <!-- 证书区域 -->
+        <div class="certificate-section" id="certificateSection">
+            <div class="certificate" id="certificate">
+                <div class="certificate-title">前任默契度证书</div>
+                <div class="certificate-avatars">
+                    <img id="certAvatar1" class="certificate-avatar" src="" alt="头像1">
+                    <div class="certificate-vs">VS</div>
+                    <img id="certAvatar2" class="certificate-avatar" src="" alt="头像2">
+                </div>
+                <div class="certificate-names">
+                    <span id="certName1"></span> & <span id="certName2"></span>
+                </div>
+                <div class="certificate-score" id="certScore"></div>
+                <div class="certificate-reason" id="certReason"></div>
+                <div class="certificate-date" id="certDate"></div>
+            </div>
+
+            <!-- 语录区域 -->
+            <div class="quote-section" id="quoteSection">
+                <div class="quote-text" id="quoteText"></div>
+                <button class="quote-copy-btn" onclick="copyQuote()">📋 一键复制语录</button>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="action-buttons">
+                <button class="action-btn btn-save" onclick="saveCertificate()">💾 保存证书</button>
+                <button class="action-btn btn-share" onclick="showShareButtons()">📤 分享</button>
+            </div>
+
+            <!-- 分享按钮组 -->
+            <div class="share-buttons hidden" id="shareButtons">
+                <button class="share-btn douyin" onclick="shareToDouyin()">🎵 抖音</button>
+                <button class="share-btn wechat" onclick="shareToWechat()">💬 微信</button>
+                <button class="share-btn moments" onclick="shareToMoments()">👥 朋友圈</button>
+            </div>
+
+            <button class="btn btn-reset" onclick="resetTest()">🔄 重新测试</button>
+        </div>
+    </div>
+
+    <!-- 特效覆盖层 -->
+    <div class="effect-overlay" id="effectOverlay"></div>
+
+    <script>
+        // 全局变量
+        let avatar1Url = '';
+        let avatar2Url = '';
+        let answeredCount = 0;
+
+        // 15道抖音高赞前任扎心测试题
+        const quizQuestions = [
+            { q: '半夜给前任打过电话吗？', emoji: '📞' },
+            { q: '购物软件还有前任地址吗？', emoji: '🛒' },
+            { q: '为前任得罪过朋友吗？', emoji: '👥' },
+            { q: '偷偷看过前任的社交动态吗？', emoji: '👀' },
+            { q: '分手后还保留过前任的东西吗？', emoji: '📦' },
+            { q: '为前任改过自己的习惯吗？', emoji: '🔄' },
+            { q: '和前任一起吐槽过共同朋友吗？', emoji: '😏' },
+            { q: '分手后还一起吃过饭吗？', emoji: '🍽️' },
+            { q: '为前任删过其他异性好友吗？', emoji: '🗑️' },
+            { q: '和前任一起追过同一部剧吗？', emoji: '📺' },
+            { q: '分手后还互相关注过吗？', emoji: '👁️' },
+            { q: '为前任改变过自己的穿衣风格吗？', emoji: '👔' },
+            { q: '和前任一起吐槽过工作吗？', emoji: '💼' },
+            { q: '分手后还一起打过游戏吗？', emoji: '🎮' },
+            { q: '为前任拉黑过其他人吗？', emoji: '🚫' }
+        ];
+
+        // 抖音爆款扎心文案库（根据默契度范围）
+        const matchReasons = {
+            low: [
+                '默契度 {score}%：只配一起刷到过同一条前任吐槽视频',
+                '默契度 {score}%：分手了还能精准踩中对方雷点',
+                '默契度 {score}%：唯一的默契就是互相拉黑的速度',
+                '默契度 {score}%：分手见人品，默契见鬼品',
+                '默契度 {score}%：你们的默契只存在于互相伤害'
+            ],
+            mid: [
+                '默契度 {score}%：分手了还能一起吐槽共同朋友',
+                '默契度 {score}%：不愧是曾经一起点过外卖的人',
+                '默契度 {score}%：分手见人品，默契见鬼品',
+                '默契度 {score}%：你们的默契只存在于互相伤害',
+                '默契度 {score}%：分手了还能一起追同一部剧'
+            ],
+            high: [
+                '默契度 {score}%：分手了还能精准踩中对方雷点',
+                '默契度 {score}%：孽缘未尽，默契犹存',
+                '默契度 {score}%：分手见人品，默契见鬼品',
+                '默契度 {score}%：你们的默契只存在于互相伤害',
+                '默契度 {score}%：分手了还能一起吐槽共同朋友'
+            ]
+        };
+
+        // 前任默契语录库
+        const quotes = [
+            '分手见人品，默契见鬼品',
+            '我们的默契，只存在于互相拉黑的速度',
+            '分手了还能精准踩中对方雷点，这算不算默契？',
+            '你们的默契，就是分手后还能一起吐槽共同朋友',
+            '分手见人品，默契见鬼品，你们是后者',
+            '唯一的默契就是互相伤害',
+            '分手了还能一起追同一部剧，这默契也是没谁了',
+            '你们的默契只存在于互相伤害',
+            '分手见人品，默契见鬼品，你们是后者',
+            '分手了还能一起点外卖，这默契也是绝了'
+        ];
+
+        // 初始化背景特效
+        function initBgEffects() {
+            const bgEffects = document.getElementById('bgEffects');
+            const hearts = ['💔', '❤️', '💔', '❤️'];
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = Math.random() > 0.5 ? 'bg-heart' : 'bg-broken-heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 20 + 's';
+                heart.style.animationDuration = (15 + Math.random() * 10) + 's';
+                bgEffects.appendChild(heart);
+            }
+        }
+
+        // 头像上传处理
+        document.getElementById('avatar1').addEventListener('change', function(e) {
+            handleAvatarUpload(e, 'avatar1Preview', 1);
+        });
+
+        document.getElementById('avatar2').addEventListener('change', function(e) {
+            handleAvatarUpload(e, 'avatar2Preview', 2);
+        });
+
+        function handleAvatarUpload(event, previewId, avatarNum) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // 验证文件格式
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+            if (!validTypes.includes(file.type)) {
+                alert('请选择 JPG 或 PNG 格式的图片！');
+                event.target.value = '';
+                return;
+            }
+            
+            // 验证文件大小（5MB）
+            if (file.size > 5 * 1024 * 1024) {
+                alert('图片大小不能超过 5MB！');
+                event.target.value = '';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageUrl = e.target.result;
+                const preview = document.getElementById(previewId);
+                preview.src = imageUrl;
+                preview.classList.add('has-image');
+                
+                if (avatarNum === 1) {
+                    avatar1Url = imageUrl;
+                } else {
+                    avatar2Url = imageUrl;
+                }
+            };
+            
+            reader.onerror = function() {
+                alert('图片读取失败，请重试！');
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        // 开始测试
+        function startQuiz() {
+            const name1 = document.getElementById('name1').value.trim();
+            const name2 = document.getElementById('name2').value.trim();
+            
+            if (!name1 || !name2) {
+                alert('请填写两个名字后再开始测试！');
+                return;
+            }
+            
+            // 生成测试题
+            const quizList = document.getElementById('quizList');
+            quizList.innerHTML = '';
+            quizQuestions.forEach((item, index) => {
+                const quizItem = document.createElement('div');
+                quizItem.className = 'quiz-item';
+                quizItem.onclick = function() {
+                    toggleQuizAnswer(this);
+                };
+                quizItem.innerHTML = `
+                    <div class="quiz-question">
+                        <span class="quiz-emoji">${item.emoji}</span>
+                        <span>${item.q}</span>
+                        <div class="quiz-checkbox"></div>
+                    </div>
+                `;
+                quizList.appendChild(quizItem);
+            });
+            
+            // 显示测试题区域
+            document.getElementById('formSection').style.display = 'none';
+            document.getElementById('quizSection').classList.add('show');
+            answeredCount = 0;
+        }
+
+        // 切换答题状态
+        function toggleQuizAnswer(element) {
+            if (element.classList.contains('answered')) {
+                element.classList.remove('answered');
+                answeredCount--;
+            } else {
+                element.classList.add('answered');
+                answeredCount++;
+            }
+        }
+
+        // 计算默契度
+        function calculateMatch() {
+            const name1 = document.getElementById('name1').value.trim();
+            const name2 = document.getElementById('name2').value.trim();
+            
+            // 根据答题数量计算基础分数，然后随机波动
+            const baseScore = Math.min(answeredCount * 6, 60);
+            const randomScore = Math.floor(Math.random() * 41);
+            const score = Math.min(baseScore + randomScore, 100);
+            
+            // 选择对应的文案
+            let reasonText = '';
+            if (score <= 40) {
+                reasonText = matchReasons.low[Math.floor(Math.random() * matchReasons.low.length)];
+            } else if (score <= 80) {
+                reasonText = matchReasons.mid[Math.floor(Math.random() * matchReasons.mid.length)];
+            } else {
+                reasonText = matchReasons.high[Math.floor(Math.random() * matchReasons.high.length)];
+            }
+            reasonText = reasonText.replace('{score}', score);
+            
+            // 显示证书
+            document.getElementById('certName1').textContent = name1;
+            document.getElementById('certName2').textContent = name2;
+            document.getElementById('certScore').textContent = score + '%';
+            document.getElementById('certReason').textContent = reasonText;
+            
+            // 设置头像
+            const certAvatar1 = document.getElementById('certAvatar1');
+            const certAvatar2 = document.getElementById('certAvatar2');
+            
+            if (avatar1Url) {
+                certAvatar1.src = avatar1Url;
+            } else {
+                certAvatar1.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'90\' height=\'90\'%3E%3Crect width=\'90\' height=\'90\' fill=\'%231a1a1a\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' dy=\'.3em\' fill=\'%23ff6b9d\' font-size=\'14\'%3E无头像%3C/text%3E%3C/svg%3E';
+            }
+            
+            if (avatar2Url) {
+                certAvatar2.src = avatar2Url;
+            } else {
+                certAvatar2.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'90\' height=\'90\'%3E%3Crect width=\'90\' height=\'90\' fill=\'%231a1a1a\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' dy=\'.3em\' fill=\'%23ff6b9d\' font-size=\'14\'%3E无头像%3C/text%3E%3C/svg%3E';
+            }
+            
+            // 设置日期
+            const now = new Date();
+            const dateStr = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
+            document.getElementById('certDate').textContent = '测试日期：' + dateStr;
+            
+            // 生成语录
+            const quote = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('quoteText').textContent = quote;
+            
+            // 显示证书区域
+            document.getElementById('quizSection').classList.remove('show');
+            document.getElementById('certificateSection').classList.add('show');
+            
+            // 触发特效
+            triggerEffects(score);
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 触发特效
+        function triggerEffects(score) {
+            const overlay = document.getElementById('effectOverlay');
+            overlay.innerHTML = '';
+            overlay.classList.add('show');
+            
+            if (score <= 40) {
+                // 低默契度 - 碎心爆炸动画
+                for (let i = 0; i < 10; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'broken-heart-explosion';
+                    heart.textContent = '💔';
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.top = Math.random() * 100 + '%';
+                    heart.style.animationDelay = Math.random() * 0.5 + 's';
+                    overlay.appendChild(heart);
+                }
+                // 音效提示（使用Web Audio API生成简单音效）
+                playSound('low');
+            } else if (score >= 80) {
+                // 高默契度 - 火焰特效
+                for (let i = 0; i < 8; i++) {
+                    const fire = document.createElement('div');
+                    fire.className = 'fire-effect';
+                    fire.textContent = '🔥';
+                    fire.style.left = Math.random() * 100 + '%';
+                    fire.style.top = Math.random() * 100 + '%';
+                    fire.style.animationDelay = Math.random() * 0.3 + 's';
+                    overlay.appendChild(fire);
+                }
+                // 语音提示
+                speakText('孽缘未尽');
+                playSound('high');
+            }
+            
+            // 3秒后隐藏特效
+            setTimeout(() => {
+                overlay.classList.remove('show');
+            }, 3000);
+        }
+
+        // 播放音效（使用Web Audio API）
+        function playSound(type) {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                if (type === 'low') {
+                    oscillator.frequency.value = 200;
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                } else if (type === 'high') {
+                    oscillator.frequency.value = 400;
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+                }
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                // 音效播放失败时静默处理
+            }
+        }
+
+        // 语音提示
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.8;
+                try {
+                    window.speechSynthesis.speak(utterance);
+                } catch (e) {
+                    // 语音播放失败时静默处理
+                }
+            }
+        }
+
+        // 复制语录
+        function copyQuote() {
+            const quoteText = document.getElementById('quoteText').textContent;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(quoteText).then(() => {
+                    alert('语录已复制到剪贴板！');
+                });
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = quoteText;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('语录已复制到剪贴板！');
+            }
+        }
+
+        // 保存证书为图片
+        function saveCertificate() {
+            const certificate = document.getElementById('certificate');
+            
+            // 检测是否支持html2canvas库（如果用户自己引入了）
+            if (typeof html2canvas !== 'undefined') {
+                html2canvas(certificate, {
+                    backgroundColor: '#1a1a1a',
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = '前任默契证书.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                }).catch(() => {
+                    showSaveTip();
+                });
+            } else {
+                // 移动端友好提示
+                showSaveTip();
+            }
+        }
+
+        // 显示保存提示
+        function showSaveTip() {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            
+            if (isMobile) {
+                alert('💡 保存方法：\n\n1. 长按证书图片\n2. 选择"保存图片"\n\n或者点击分享按钮复制链接！');
+            } else {
+                alert('💡 保存方法：\n\n1. 右键点击证书 → 选择"图片另存为"\n2. 使用截图工具（微信Alt+A、QQ Ctrl+Alt+A）\n3. 点击分享按钮复制链接分享\n\n提示：如需自动保存功能，可在页面中引入html2canvas库');
+            }
+        }
+
+        // 显示分享按钮
+        function showShareButtons() {
+            const shareButtons = document.getElementById('shareButtons');
+            shareButtons.classList.toggle('hidden');
+        }
+
+        // 分享到抖音
+        function shareToDouyin() {
+            const text = encodeURIComponent('测测你和前任的奇葩默契度！');
+            const url = encodeURIComponent(window.location.href);
+            // 抖音分享（需要抖音SDK，这里提供复制链接方案）
+            copyToClipboard(window.location.href);
+            alert('链接已复制！可以粘贴到抖音分享！');
+        }
+
+        // 分享到微信
+        function shareToWechat() {
+            const text = '测测你和前任的奇葩默契度！' + '\n' + window.location.href;
+            copyToClipboard(text);
+            alert('分享内容已复制！可以粘贴到微信分享！');
+        }
+
+        // 分享到朋友圈
+        function shareToMoments() {
+            const text = '测测你和前任的奇葩默契度！' + '\n' + window.location.href;
+            copyToClipboard(text);
+            alert('分享内容已复制！可以粘贴到朋友圈分享！');
+        }
+
+        // 复制到剪贴板
+        function copyToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text);
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // 重置测试
+        function resetTest() {
+            // 重置表单
+            document.getElementById('name1').value = '';
+            document.getElementById('name2').value = '';
+            document.getElementById('avatar1').value = '';
+            document.getElementById('avatar2').value = '';
+            
+            const avatar1Preview = document.getElementById('avatar1Preview');
+            const avatar2Preview = document.getElementById('avatar2Preview');
+            avatar1Preview.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'80\' height=\'80\'%3E%3Crect width=\'80\' height=\'80\' fill=\'%231a1a1a\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' dy=\'.3em\' fill=\'%23ff6b9d\' font-size=\'12\'%3E点击上传%3C/text%3E%3C/svg%3E';
+            avatar2Preview.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'80\' height=\'80\'%3E%3Crect width=\'80\' height=\'80\' fill=\'%231a1a1a\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' dy=\'.3em\' fill=\'%23ff6b9d\' font-size=\'12\'%3E点击上传%3C/text%3E%3C/svg%3E';
+            avatar1Preview.classList.remove('has-image');
+            avatar2Preview.classList.remove('has-image');
+            
+            avatar1Url = '';
+            avatar2Url = '';
+            answeredCount = 0;
+            
+            // 隐藏所有区域，显示表单
+            document.getElementById('quizSection').classList.remove('show');
+            document.getElementById('certificateSection').classList.remove('show');
+            document.getElementById('shareButtons').classList.add('hidden');
+            document.getElementById('formSection').style.display = 'block';
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            initBgEffects();
+            
+            // 支持回车键
+            document.getElementById('name1').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('name2').focus();
+                }
+            });
+            
+            document.getElementById('name2').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    startQuiz();
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
